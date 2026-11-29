@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нуклеїнові кислоти — Інтерактивна гра | Біологія 9 клас</title>
+    <link href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/uk-400-normal.woff2" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .dna-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5, #00d2ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: #a0a0c0;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .score-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px 24px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .score-item .label {
+            font-size: 0.8em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .score-item .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00d2ff;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 25px;
+            background: rgba(255,255,255,0.05);
+            color: #c0c0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-tab:hover {
+            background: rgba(0,210,255,0.15);
+            border-color: #00d2ff;
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            border-color: transparent;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .game-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .game-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Quiz Section */
+        .quiz-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 800px;
+            margin: 0 auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .quiz-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            color: #fff;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 16px 20px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.03);
+            color: #d0d0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: rgba(0,210,255,0.1);
+            border-color: #00d2ff;
+            transform: translateX(5px);
+        }
+
+        .option-btn.correct {
+            background: rgba(0,200,100,0.2);
+            border-color: #00c864;
+            color: #00ff7f;
+        }
+
+        .option-btn.wrong {
+            background: rgba(255,50,50,0.2);
+            border-color: #ff3232;
+            color: #ff6b6b;
+        }
+
+        .option-btn.disabled {
+            pointer-events: none;
+        }
+
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(0,210,255,0.08);
+            border-left: 3px solid #00d2ff;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0,210,255,0.3);
+        }
+
+        /* Matching Game */
+        .match-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .match-instruction {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #a0a0c0;
+            font-size: 1.05em;
+        }
+
+        .match-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-column h3 {
+            text-align: center;
+            color: #00d2ff;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .match-item {
+            padding: 14px 18px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 0.95em;
+        }
+
+        .match-item:hover {
+            background: rgba(0,210,255,0.1);
+            border-color: #00d2ff;
+        }
+
+        .match-item.selected {
+            background: rgba(0,210,255,0.2);
+            border-color: #00d2ff;
+            box-shadow: 0 0 15px rgba(0,210,255,0.2);
+        }
+
+        .match-item.matched {
+            background: rgba(0,200,100,0.15);
+            border-color: #00c864;
+            color: #00ff7f;
+            pointer-events: none;
+        }
+
+        .match-item.wrong-match {
+            animation: shake 0.5s ease;
+            background: rgba(255,50,50,0.15);
+            border-color: #ff3232;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* DNA Builder */
+        .builder-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .builder-instruction {
+            margin-bottom: 20px;
+            color: #a0a0c0;
+        }
+
+        .dna-strand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .dna-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nucleotide {
+            width: 60px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .nucleotide.A { background: rgba(255,100,100,0.3); border: 2px solid #ff6464; color: #ff6464; }
+        .nucleotide.T { background: rgba(100,100,255,0.3); border: 2px solid #6464ff; color: #6464ff; }
+        .nucleotide.G { background: rgba(100,255,100,0.3); border: 2px solid #64ff64; color: #64ff64; }
+        .nucleotide.C { background: rgba(255,255,100,0.3); border: 2px solid #ffff64; color: #ffff64; }
+        .nucleotide.U { background: rgba(255,165,0,0.3); border: 2px solid #ffa500; color: #ffa500; }
+
+        .nucleotide.empty {
+            background: rgba(255,255,255,0.05);
+            border: 2px dashed rgba(255,255,255,0.3);
+            color: transparent;
+            cursor: pointer;
+        }
+
+        .nucleotide.empty:hover {
+            border-color: #00d2ff;
+            background: rgba(0,210,255,0.1);
+        }
+
+        .nucleotide.empty.filled {
+            cursor: default;
+        }
+
+        .bond {
+            width: 30px;
+            height: 2px;
+            background: rgba(255,255,255,0.3);
+            position: relative;
+        }
+
+        .bond::before, .bond::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            top: -1px;
+        }
+
+        .bond::before { left: 8px; }
+        .bond::after { right: 8px; }
+
+        .builder-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .base-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            border: 2px solid;
+            background: transparent;
+            font-weight: bold;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .base-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .base-btn.A { border-color: #ff6464; color: #ff6464; }
+        .base-btn.A:hover { background: rgba(255,100,100,0.2); }
+        .base-btn.T { border-color: #6464ff; color: #6464ff; }
+        .base-btn.T:hover { background: rgba(100,100,255,0.2); }
+        .base-btn.G { border-color: #64ff64; color: #64ff64; }
+        .base-btn.G:hover { background: rgba(100,255,100,0.2); }
+        .base-btn.C { border-color: #ffff64; color: #ffff64; }
+        .base-btn.C:hover { background: rgba(255,255,100,0.2); }
+
+        .builder-score {
+            margin-top: 15px;
+            font-size: 1.1em;
+            color: #00d2ff;
+        }
+
+        .builder-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: #c0c0e0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .action-btn:hover {
+            background: rgba(0,210,255,0.15);
+            border-color: #00d2ff;
+            color: #fff;
+        }
+
+        /* Theory Section */
+        .theory-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .theory-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+
+        .theory-card:hover {
+            border-color: rgba(0,210,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .theory-card h3 {
+            color: #00d2ff;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theory-card p, .theory-card li {
+            line-height: 1.8;
+            color: #c0c0d0;
+            font-size: 0.95em;
+        }
+
+        .theory-card ul {
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+
+        .theory-card li {
+            margin-bottom: 5px;
+        }
+
+        .highlight {
+            color: #00d2ff;
+            font-weight: 600;
+        }
+
+        .theory-image {
+            width: 100%;
+            max-width: 400px;
+            margin: 15px auto;
+            display: block;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Results */
+        .results-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            margin: 30px auto;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .results-card h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .results-card .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+
+        .results-card .grade {
+            font-size: 1.3em;
+            margin: 10px 0;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .grade-12 { background: rgba(0,200,100,0.2); color: #00ff7f; }
+        .grade-10 { background: rgba(0,210,255,0.2); color: #00d2ff; }
+        .grade-8 { background: rgba(255,200,0,0.2); color: #ffc800; }
+        .grade-6 { background: rgba(255,100,0,0.2); color: #ff6400; }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 25px rgba(0,210,255,0.3);
+        }
+
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: rgba(0,210,255,0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 { font-size: 1.8em; }
+            .quiz-card { padding: 20px; }
+            .match-grid { grid-template-columns: 1fr; gap: 20px; }
+            .nav-tab { padding: 10px 16px; font-size: 0.85em; }
+            .nucleotide { width: 45px; height: 32px; font-size: 0.9em; }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dotted #00d2ff;
+            cursor: help;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 250px;
+            background: rgba(20,20,40,0.95);
+            color: #e0e0e0;
+            text-align: center;
+            border-radius: 8px;
+            padding: 10px;
+            position: absolute;
+            z-index: 100;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            border: 1px solid rgba(0,210,255,0.3);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .level-easy { background: rgba(0,200,100,0.2); color: #00ff7f; }
+        .level-medium { background: rgba(255,200,0,0.2); color: #ffc800; }
+        .level-hard { background: rgba(255,50,50,0.2); color: #ff6b6b; }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 10px 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .comparison-table th {
+            background: rgba(0,210,255,0.1);
+            color: #00d2ff;
+        }
+
+        .comparison-table td {
+            color: #c0c0d0;
+        }
+
+        .fun-fact {
+            background: rgba(255,200,0,0.08);
+            border-left: 3px solid #ffc800;
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            margin: 10px 0;
+            font-size: 0.9em;
+        }
+
+        .fun-fact::before {
+            content: '💡 ';
+        }
+    </style>
+    <link href="https://cdn.jsdelivr.net/fontsource/css/inter@latest/index.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Floating particles -->
+    <div id="particles"></div>
+
+    <div class="container">
+        <header>
+            <h1>🧬 Нуклеїнові кислоти</h1>
+            <p>Інтерактивна гра з біології • 9 клас • Підручник Горобець (Астон)</p>
+        </header>
+
+        <div class="score-bar">
+            <div class="score-item">
+                <div class="label">Бали</div>
+                <div class="value" id="totalScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Рівень</div>
+                <div class="value" id="level">1</div>
+            </div>
+            <div class="score-item">
+                <div class="label">Серія ✓</div>
+                <div class="value" id="streak">0</div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-tab="theory">📖 Теорія</div>
+            <div class="nav-tab" data-tab="quiz">🧠 Вікторина</div>
+            <div class="nav-tab" data-tab="match">🔗 Відповідність</div>
+            <div class="nav-tab" data-tab="builder">🔬 Побудова ДНК</div>
+        </div>
+
+        <!-- THEORY SECTION -->
+        <div class="game-section active" id="theory">
+            <div class="theory-container">
+                <div class="theory-card">
+                    <h3>📌 Що таке нуклеїнові кислоти?</h3>
+                    <p><span class="highlight">Нуклеїнові кислоти</span> — це біологічні полімери, мономерами яких є <span class="highlight">нуклеотиди</span>. Вони забезпечують збереження та передачу спадкової інформації від покоління до покоління.</p>
+                    <p style="margin-top:10px;">Існує два типи нуклеїнових кислот:</p>
+                    <ul>
+                        <li><span class="highlight">ДНК</span> (дезоксирибонуклеїнова кислота) — зберігає спадкову інформацію</li>
+                        <li><span class="highlight">РНК</span> (рибонуклеїнова кислота) — забезпечує реалізацію спадкової інформації</li>
+                    </ul>
+                    <div class="fun-fact">ДНК була відкрита швейцарським біохіміком Фрідріхом Мішером у 1869 році.</div>
+                </div>
+
+                <div class="theory-card">
+                    <h3>🧩 Будова нуклеотиду</h3>
+                    <p>Кожен <span class="highlight">нуклеотид</span> складається з трьох компонентів:</p>
+                    <ul>
+                        <li><span class="highlight">Вуглевод</span> — дезоксирибоза (у ДНК) або рибоза (у РНК)</li>
+                        <li><span class="highlight">Фосфатна група</span> (залишок фосфорної кислоти H₃PO₄)</li>
+                        <li><span class="highlight">Азотиста основа</span> — одна з п'яти типів</li>
+                    </ul>
+                    <p style="margin-top:10px;"><strong>Азотисті основи ДНК:</strong></p>
+                    <ul>
+                        <li><span style="color:#ff6464">■</span> <strong>Аденін (А)</strong> — пуринова основа</li>
+                        <li><span style="color:#6464ff">■</span> <strong>Тимін (Т)</strong> — піримідинова основа</li>
+                        <li><span style="color:#64ff64">■</span> <strong>Гуанін (Г)</strong> — пуринова основа</li>
+                        <li><span style="color:#ffff64">■</span> <strong>Цитозин (Ц)</strong> — піримідинова основа</li>
+                    </ul>
+                    <p style="margin-top:10px;"><strong>Азотисті основи РНК:</strong> замість тиміну — <span style="color:#ffa500">■</span> <strong>Урацил (У)</strong></p>
+                </div>
+
+                <div class="theory-card">
+                    <h3>🔄 Принцип комплементарності</h3>
+                    <p>Азотисті основи двох ланцюгів ДНК з'єднуються <span class="highlight">водневими зв'язками</span> за принципом комплементарності:</p>
+                    <ul>
+                        <li><span style="color:#ff6464">А</span> ⟷ <span style="color:#6464ff">Т</span> (2 водневі зв'язки)</li>
+                        <li><span style="color:#64ff64">Г</span> ⟷ <span style="color:#ffff64">Ц</span> (3 водневі зв'язки)</li>
+                    </ul>
+                    <p style="margin-top:10px;">У РНК: <span style="color:#ff6464">А</span> ⟷ <span style="color:#ffa500">У</span>, <span style="color:#64ff64">Г</span> ⟷ <span style="color:#ffff64">Ц</span></p>
+                    <div class="fun-fact">Правило Чаргаффа: кількість А = Т, кількість Г = Ц у дволанцюговій ДНК.</div>
+                </div>
+
+                <div class="theory-card">
+                    <h3>🏗️ Будова молекули ДНК</h3>
+                    <p>Молекула ДНК складається з <span class="highlight">двох антипаралельних ланцюгів</span>, закручених у подвійну спіраль (модель Уотсона-Кріка, 1953 р.).</p>
+                    <ul>
+                        <li>Кро спіралі — <span class="highlight">3,4 нм</span> (10 пар нуклеотидів)</li>
+                        <li>Відстань між нуклеотидами — <span class="highlight">0,34 нм</span></li>
+                        <li>Нуклеотиди з'єднані <span class="highlight">фосфодіефірними зв'язками</span> (3'→5')</li>
+                        <li>Між ланцюгами — <span class="highlight">водневі зв'язки</span></li>
+                    </ul>
+                    <div class="fun-fact">Якщо розкрутити ДНК однієї клітини людини, її довжина складе близько 2 метрів!</div>
+                </div>
+
+                <div class="theory-card">
+                    <h3>📊 Порівняння ДНК та РНК</h3>
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Ознака</th>
+                            <th>ДНК</th>
+                            <th>РНК</th>
+                        </tr>
+                        <tr>
+                            <td>Ланцюги</td>
+                            <td>2 (подвійна спіраль)</td>
+                            <td>1 (одноланцюгова)</td>
+                        </tr>
+                        <tr>
+                            <td>Вуглевод</td>
+                            <td>Дезоксирибоза</td>
+                            <td>Рибоза</td>
+                        </tr>
+                        <tr>
+                            <td>Основи</td>
+                            <td>А, Т, Г, Ц</td>
+                            <td>А, У, Г, Ц</td>
+                        </tr>
+                        <tr>
+                            <td>Розмір</td>
+                            <td>Дуже велика</td>
+                            <td>Значно менша</td>
+                        </tr>
+                        <tr>
+                            <td>Локалізація</td>
+                            <td>Ядро, мітохондрії, хлоропласти</td>
+                            <td>Ядро, рибосоми, цитоплазма</td>
+                        </tr>
+                        <tr>
+                            <td>Функція</td>
+                            <td>Зберігання спадковості</td>
+                            <td>Реалізація спадковості</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="theory-card">
+                    <h3>🧬 Види РНК</h3>
+                    <ul>
+                        <li><span class="highlight">іРНК (інформаційна, мРНК)</span> — переносить інформацію від ДНК до рибосом; найбільша з РНК</li>
+                        <li><span class="highlight">тРНК (транспортна)</span> — транспортує амінокислоти до рибосом; має форму «клеверного листа»</li>
+                        <li><span class="highlight">рРНК (рибосомна)</span> — входить до складу рибосом; забезпечує зчитування інформації</li>
+                    </ul>
+                    <div class="fun-fact">тРНК містить близько 70-90 нуклеотидів і має антикодон — триплет, комплементарний кодону іРНК.</div>
+                </div>
+
+                <div class="theory-card">
+                    <h3>🔁 Реплікація ДНК</h3>
+                    <p><span class="highlight">Реплікація</span> (редуплікація) — це процес самоподвоєння молекули ДНК, що забезпечує точну передачу спадкової інформації дочірнім клітинам.</p>
+                    <ul>
+                        <li>Відбувається у <span class="highlight">S-періоді</span> інтерфази</li>
+                        <li>Фермент <span class="highlight">ДНК-полімераза</span> розкручує спіраль і добудовує комплементарні нуклеотиди</li>
+                        <li>Кожна дочірня молекула містить один старий і один новий ланцюг (<span class="highlight">напівконсервативний</span> спосіб)</li>
+                    </ul>
+                </div>
+
+                <div class="theory-card">
+                    <h3>⚡ Функції нуклеїнових кислот</h3>
+                    <ul>
+                        <li><span class="highlight">Збереження</span> спадкової інформації (ДНК)</li>
+                        <li><span class="highlight">Передача</span> спадкової інформації (реплікація ДНК)</li>
+                        <li><span class="highlight">Реалізація</span> спадкової інформації (транскрипція, трансляція)</li>
+                        <li><span class="highlight">Забезпечення</span> безперервності та спадковості життєвих процесів</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUIZ SECTION -->
+        <div class="game-section" id="quiz">
+            <div class="quiz-card">
+                <div class="quiz-progress">
+                    <span id="questionNum">1/15</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <span id="quizScore">0 ✓</span>
+                </div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="explanation" id="explanation"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Наступне питання →</button>
+            </div>
+        </div>
+
+        <!-- MATCHING SECTION -->
+        <div class="game-section" id="match">
+            <div class="match-container">
+                <div class="match-instruction">
+                    <p>🔗 З'єднай пари: обери елемент зліва, потім відповідний справа</p>
+                </div>
+                <div id="matchGame"></div>
+                <div class="builder-actions" style="margin-top:20px;">
+                    <button class="action-btn" onclick="initMatchGame()">🔄 Нова гра</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DNA BUILDER SECTION -->
+        <div class="game-section" id="builder">
+            <div class="builder-container">
+                <p class="builder-instruction">🔬 Побудуй комплементарний ланцюг ДНК! Обери правильну основу для кожної позиції.</p>
+                <div class="builder-controls">
+                    <button class="base-btn A" onclick="selectBase('A')">А</button>
+                    <button class="base-btn T" onclick="selectBase('T')">Т</button>
+                    <button class="base-btn G" onclick="selectBase('Г')">Г</button>
+                    <button class="base-btn C" onclick="selectBase('Ц')">Ц</button>
+                </div>
+                <p id="selectedBaseDisplay" style="margin:10px 0; color:#a0a0c0;">Оберіть основу вище, потім натисніть на порожню клітинку</p>
+                <div class="dna-strand" id="dnaStrand"></div>
+                <div class="builder-score" id="builderScore"></div>
+                <div class="builder-actions">
+                    <button class="action-btn" onclick="initBuilder()">🔄 Новий ланцюг</button>
+                    <button class="action-btn" onclick="checkBuilder()">✅ Перевірити</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let totalScore = 0;
+        let level = 1;
+        let streak = 0;
+        let currentQuestion = 0;
+        let quizScore = 0;
+        let selectedBase = null;
+        let builderData = [];
+
+        // Questions database
+        const questions = [
+            {
+                q: "Які мономери утворюють нуклеїнові кислоти?",
+                options: ["Амінокислоти", "Нуклеотиди", "Моносахариди", "Жирні кислоти"],
+                correct: 1,
+                explanation: "Нуклеїнові кислоти — це полімери, мономерами яких є нуклеотиди."
+            },
+            {
+                q: "З яких трьох компонентів складається нуклеотид?",
+                options: [
+                    "Амінокислота, глюкоза, фосфат",
+                    "Вуглевод, фосфатна група, азотиста основа",
+                    "Гліцерин, жирні кислоти, основа",
+                    "Білок, ліпід, вуглевод"
+                ],
+                correct: 1,
+                explanation: "Нуклеотид складається з вуглеводу (дезоксирибози або рибози), фосфатної групи та азотистої основи."
+            },
+            {
+                q: "Яка азотиста основа входить до складу РНК, але НЕ входить до складу ДНК?",
+                options: ["Аденін", "Гуанін", "Урацил", "Цитозин"],
+                correct: 2,
+                explanation: "Урацил (У) входить до складу РНК замість тиміну (Т), який є у ДНК."
+            },
+            {
+                q: "Яка азотиста основа комплементарна гуаніну у ДНК?",
+                options: ["Аденін", "Тимін", "Цитозин", "Урацил"],
+                correct: 2,
+                explanation: "За принципом комплементарності: Г ⟷ Ц (гуанін — цитозин), А ⟷ Т."
+            },
+            {
+                q: "Скільки водневих зв'язків утворюється між аденіном і тиміном?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "Між А і Т утворюється 2 водневі зв'язки, а між Г і Ц — 3 водневі зв'язки."
+            },
+            {
+                q: "Хто запропонував модель подвійної спіралі ДНК?",
+                options: ["Мендель і Морган", "Уотсон і Крік", "Дарвін і Ламарк", "Мішер і Франклін"],
+                correct: 1,
+                explanation: "Джеймс Уотсон і Френсіс Крік у 1953 році запропонували модель подвійної спіралі ДНК."
+            },
+            {
+                q: "Який вуглевод входить до складу нуклеотиду ДНК?",
+                options: ["Рибоза", "Глюкоза", "Дезоксирибоза", "Сахароза"],
+                correct: 2,
+                explanation: "До складу нуклеотиду ДНК входить дезоксирибоза, а до складу РНК — рибоза."
+            },
+            {
+                q: "Який процес забезпечує самоподвоєння молекули ДНК?",
+                options: ["Транскрипція", "Трансляція", "Реплікація", "Мутація"],
+                correct: 2,
+                explanation: "Реплікація (редуплікація) — це процес самоподвоєння ДНК, що відбувається у S-періоді інтерфази."
+            },
+            {
+                q: "Яка РНК транспортує амінокислоти до рибосом?",
+                options: ["іРНК", "тРНК", "рРНК", "ДНК"],
+                correct: 1,
+                explanation: "тРНК (транспортна РНК) переносить амінокислоти до рибосом під час синтезу білка."
+            },
+            {
+                q: "Де переважно локалізується ДНК у клітині?",
+                options: ["Цитоплазма", "Ядро", "Клітинна мембрана", "Апарат Гольджі"],
+                correct: 1,
+                explanation: "Основна частина ДНК знаходиться у ядрі клітини. Також ДНК є в мітохондріях та хлоропластах."
+            },
+            {
+                q: "Яка відстань між сусідніми нуклеотидами у спіралі ДНК?",
+                options: ["0,34 нм", "3,4 нм", "0,034 нм", "34 нм"],
+                correct: 0,
+                explanation: "Відстань між сусідніми нуклеотидами у спіралі ДНК становить 0,34 нм."
+            },
+            {
+                q: "Скільки пар нуклеотидів містить один оберт спіралі ДНК?",
+                options: ["5", "10", "15", "20"],
+                correct: 1,
+                explanation: "Один повний оберт спіралі ДНК містить 10 пар нуклеотидів (крок спіралі — 3,4 нм)."
+            },
+            {
+                q: "Який фермент бере участь у реплікації ДНК?",
+                options: ["Амілаза", "ДНК-полімераза", "Ліпаза", "Пепсин"],
+                correct: 1,
+                explanation: "ДНК-полімераза — фермент, що забезпечує добудову комплементарних нуклеотидів під час реплікації."
+            },
+            {
+                q: "Яка РНК має форму «клеверного листа»?",
+                options: ["іРНК", "тРНК", "рРНК", "мРНК"],
+                correct: 1,
+                explanation: "тРНК (транспортна РНК) має вторинну структуру у вигляді «клеверного листа»."
+            },
+            {
+                q: "За правилом Чаргаффа, якщо в ДНК 30% аденіну, скільки відсотків тиміну?",
+                options: ["15%", "30%", "20%", "60%"],
+                correct: 1,
+                explanation: "За правилом Чаргаффа: А = Т, тому якщо А = 30%, то Т = 30%. Також Г = Ц = 20%."
+            }
+        ];
+
+        // Matching game data
+        const matchSets = [
+            {
+                title: "Комплементарні пари ДНК",
+                left: ["Аденін (А)", "Тимін (Т)", "Гуанін (Г)", "Цитозин (Ц)"],
+                right: ["Тимін (Т)", "Аденін (А)", "Цитозин (Ц)", "Гуанін (Г)"],
+                pairs: [[0,1],[1,0],[2,3],[3,2]]
+            },
+            {
+                title: "Компоненти нуклеотиду",
+                left: ["Дезоксирибоза", "Фосфатна група", "Аденін", "Тимін"],
+                right: ["Вуглевод ДНК", "Залишок H₃PO₄", "Пуринова основа", "Піримідинова основа"],
+                pairs: [[0,0],[1,1],[2,2],[3,3]]
+            },
+            {
+                title: "Види РНК та їх функції",
+                left: ["іРНК", "тРНК", "рРНК"],
+                right: ["Переносить інформацію від ДНК", "Транспортує амінокислоти", "Входить до складу рибосом"],
+                pairs: [[0,0],[1,1],[2,2]]
+            },
+            {
+                title: "ДНК чи РНК?",
+                left: ["Подвійна спіраль", "Одноланцюгова", "Містить тимін", "Містить урацил"],
+                right: ["ДНК", "РНК", "ДНК", "РНК"],
+                pairs: [[0,0],[1,1],[2,2],[3,3]]
+            },
+            {
+                title: "Локалізація",
+                left: ["Ядро", "Рибосоми", "Мітохондрії", "Цитоплазма"],
+                right: ["ДНК клітини", "рРНК", "ДНК мітохондрій", "тРНК, іРНК"],
+                pairs: [[0,0],[1,1],[2,2],[3,3]]
+            }
+        ];
+
+        // Initialize particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Tab navigation
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.game-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Quiz functions
+        function loadQuestion() {
+            if (currentQuestion >= questions.length) {
+                showResults();
+                return;
+            }
+            const q = questions[currentQuestion];
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('questionNum').textContent = `${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progressFill').style.width = `${(currentQuestion / questions.length) * 100}%`;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(i, btn);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+        }
+
+        function checkAnswer(index, btn) {
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.classList.add('disabled'));
+
+            if (index === q.correct) {
+                btn.classList.add('correct');
+                quizScore++;
+                totalScore += 10;
+                streak++;
+                if (streak % 5 === 0) level++;
+            } else {
+                btn.classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                streak = 0;
+            }
+
+            document.getElementById('explanation').textContent = '💡 ' + q.explanation;
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('nextBtn').classList.add('show');
+            updateScoreDisplay();
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function showResults() {
+            const card = document.querySelector('.quiz-card');
+            const percentage = Math.round((quizScore / questions.length) * 100);
+            let grade, gradeClass;
+
+            if (percentage >= 90) { grade = '12 балів — Відмінно! 🏆'; gradeClass = 'grade-12'; }
+            else if (percentage >= 70) { grade = '10 балів — Добре! 👍'; gradeClass = 'grade-10'; }
+            else if (percentage >= 50) { grade = '8 балів — Задовільно 📝'; gradeClass = 'grade-8'; }
+            else { grade = '6 балів — Потрібно повторити 📚'; gradeClass = 'grade-6'; }
+
+            card.innerHTML = `
+                <div class="results-card">
+                    <h2>Результат вікторини</h2>
+                    <div class="final-score">${quizScore}/${questions.length}</div>
+                    <p style="color:#a0a0c0;">Правильних відповідей: ${percentage}%</p>
+                    <div class="grade ${gradeClass}">${grade}</div>
+                    <br>
+                    <button class="restart-btn" onclick="restartQuiz()">🔄 Спробувати знову</button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            quizScore = 0;
+            document.querySelector('.quiz-card').innerHTML = `
+                <div class="quiz-progress">
+                    <span id="questionNum">1/15</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <span id="quizScore">0 ✓</span>
+                </div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="explanation" id="explanation"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Наступне питання →</button>
+            `;
+            loadQuestion();
+        }
+
+        // Matching game
+        let matchState = { selectedLeft: null, matched: [], currentSet: 0 };
+
+        function initMatchGame() {
+            matchState.currentSet = Math.floor(Math.random() * matchSets.length);
+            matchState.selectedLeft = null;
+            matchState.matched = [];
+
+            const set = matchSets[matchState.currentSet];
+            const container = document.getElementById('matchGame');
+
+            // Shuffle right side
+            let rightIndices = set.right.map((_, i) => i);
+            rightIndices.sort(() => Math.random() - 0.5);
+
+            container.innerHTML = `
+                <h3 style="text-align:center; color:#00d2ff; margin-bottom:15px;">${set.title}</h3>
+                <div class="match-grid">
+                    <div class="match-column" id="matchLeft">
+                        <h3>Елемент</h3>
+                        ${set.left.map((item, i) => `<div class="match-item" data-side="left" data-index="${i}" onclick="selectMatch(this, 'left', ${i})">${item}</div>`).join('')}
+                    </div>
+                    <div class="match-column" id="matchRight">
+                        <h3>Відповідність</h3>
+                        ${rightIndices.map(i => `<div class="match-item" data-side="right" data-index="${i}" onclick="selectMatch(this, 'right', ${i})">${set.right[i]}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatch(el, side, index) {
+            if (el.classList.contains('matched')) return;
+
+            const set = matchSets[matchState.currentSet];
+
+            if (side === 'left') {
+                document.querySelectorAll('.match-item[data-side="left"]').forEach(item => item.classList.remove('selected'));
+                el.classList.add('selected');
+                matchState.selectedLeft = index;
+            } else if (side === 'right' && matchState.selectedLeft !== null) {
+                // Check if correct match
+                const correctPair = matchState.pairs.find(p => p[0] === matchState.selectedLeft);
+                if (correctPair && correctPair[1] === index) {
+                    // Correct match
+                    const leftEl = document.querySelector(`.match-item[data-side="left"][data-index="${matchState.selectedLeft}"]`);
+                    leftEl.classList.remove('selected');
+                    leftEl.classList.add('matched');
+                    el.classList.add('matched');
+                    matchState.matched.push(matchState.selectedLeft);
+                    totalScore += 5;
+                    streak++;
+                    if (streak % 5 === 0) level++;
+                    updateScoreDisplay();
+
+                    // Check if all matched
+                    if (matchState.matched.length === set.left.length) {
+                        setTimeout(() => {
+                            totalScore += 15; // bonus
+                            updateScoreDisplay();
+                            alert('🎉 Чудово! Всі пари знайдено! +15 бонусних балів!');
+                        }, 500);
+                    }
+                } else {
+                    // Wrong match
+                    el.classList.add('wrong-match');
+                    setTimeout(() => el.classList.remove('wrong-match'), 500);
+                    streak = 0;
+                    updateScoreDisplay();
+                }
+                matchState.selectedLeft = null;
+                document.querySelectorAll('.match-item[data-side="left"]').forEach(item => item.classList.remove('selected'));
+            }
+        }
+
+        // DNA Builder
+        function initBuilder() {
+            const bases = ['А', 'Т', 'Г', 'Ц'];
+            const length = 8;
+            builderData = [];
+            for (let i = 0; i < length; i++) {
+                builderData.push({
+                    top: bases[Math.floor(Math.random() * 4)],
+                    bottom: null
+                });
+            }
+            renderBuilder();
+            document.getElementById('builderScore').textContent = '';
+            selectedBase = null;
+            document.getElementById('selectedBaseDisplay').textContent = 'Оберіть основу вище, потім натисніть на порожню клітинку';
+        }
+
+        function renderBuilder() {
+            const container = document.getElementById('dnaStrand');
+            container.innerHTML = '';
+
+            builderData.forEach((pair, i) => {
+                const row = document.createElement('div');
+                row.className = 'dna-pair';
+
+                // Top nucleotide
+                const topNuc = document.createElement('div');
+                topNuc.className = `nucleotide ${getBaseClass(pair.top)}`;
+                topNuc.textContent = pair.top;
+                row.appendChild(topNuc);
+
+                // Bond
+                const bond = document.createElement('div');
+                bond.className = 'bond';
+                row.appendChild(bond);
+
+                // Bottom nucleotide (complementary)
+                const bottomNuc = document.createElement('div');
+                if (pair.bottom) {
+                    bottomNuc.className = `nucleotide ${getBaseClass(pair.bottom)} filled`;
+                    bottomNuc.textContent = pair.bottom;
+                } else {
+                    bottomNuc.className = 'nucleotide empty';
+                    bottomNuc.textContent = '?';
+                    bottomNuc.onclick = () => placeBase(i);
+                }
+                row.appendChild(bottomNuc);
+
+                container.appendChild(row);
+            });
+        }
+
+        function getBaseClass(base) {
+            switch(base) {
+                case 'А': return 'A';
+                case 'Т': return 'T';
+                case 'Г': return 'G';
+                case 'Ц': return 'C';
+                case 'У': return 'U';
+                default: return '';
+            }
+        }
+
+        function selectBase(base) {
+            selectedBase = base;
+            document.getElementById('selectedBaseDisplay').textContent = `Обрано: ${base} — тепер натисніть на порожню клітинку`;
+            document.getElementById('selectedBaseDisplay').style.color = '#00d2ff';
+        }
+
+        function placeBase(index) {
+            if (!selectedBase) {
+                document.getElementById('selectedBaseDisplay').textContent = '⚠️ Спочатку оберіть основу!';
+                document.getElementById('selectedBaseDisplay').style.color = '#ff6b6b';
+                return;
+            }
+            builderData[index].bottom = selectedBase;
+            renderBuilder();
+        }
+
+        function checkBuilder() {
+            const complement = { 'А': 'Т', 'Т': 'А', 'Г': 'Ц', 'Ц': 'Г' };
+            let correct = 0;
+            let total = builderData.length;
+
+            builderData.forEach(pair => {
+                if (pair.bottom === complement[pair.top]) {
+                    correct++;
+                }
+            });
+
+            const scoreEl = document.getElementById('builderScore');
+            if (correct === total) {
+                scoreEl.textContent = `🎉 Ідеально! ${correct}/${total} — всі пари правильні! +20 балів`;
+                scoreEl.style.color = '#00ff7f';
+                totalScore += 20;
+                streak += 3;
+                if (streak % 5 === 0) level++;
+            } else {
+                scoreEl.textContent = `Результат: ${correct}/${total} правильних пар. Спробуй ще!`;
+                scoreEl.style.color = '#ffc800';
+                if (correct > total / 2) {
+                    totalScore += correct * 2;
+                }
+            }
+            updateScoreDisplay();
+        }
+
+        // Score display
+        function updateScoreDisplay() {
+            document.getElementById('totalScore').textContent = totalScore;
+            document.getElementById('level').textContent = level;
+            document.getElementById('streak').textContent = streak;
+        }
+
+        // Initialize
+        createParticles();
+        loadQuestion();
+        initMatchGame();
+        initBuilder();
+    </script>
+</body>
+</html>
